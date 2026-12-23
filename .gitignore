@@ -1,0 +1,18 @@
+.DS_Store
+.build/
+**/.build/
+.swiftpm/
+**/.swiftpm/
+node_modules/
+**/node_modules/
+.env
+.env.*
+*.log
+/build/
+/dist/
+# Local third-party research and historical handoffs are not release assets.
+/analysis/
+/PROJECT_STATE.md
+/docs/arczip-1.2.1-reverse-engineering-report.md
+/promo-video/out/
+/promo-video/build/

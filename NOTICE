@@ -1,0 +1,29 @@
+Orzip
+Copyright 2026 Orzip contributors
+
+Original Orzip source code and documentation are licensed under the Apache
+License, Version 2.0. See LICENSE.
+
+Orzip uses operating-system tools supplied by macOS. These tools are not
+redistributed as part of this source release.
+
+Orzip release packages bundle the official 7-Zip 26.06 macOS arm64 executable
+(Copyright 1999-2026 Igor Pavlov) as an independent subprocess. 7-Zip retains
+its LGPL, BSD and unRAR-related license terms. Complete corresponding source,
+upstream notices and license texts are included under
+Contents/Resources/ThirdParty/7zip in the app, and under
+/usr/local/share/orzip/7zip in the optional CLI package. The original inputs,
+source URLs and checksums are recorded in packaging/ThirdParty/7zip/ORIGIN.md.
+These third-party components are not relicensed under Apache-2.0.
+
+The promo-video project uses Remotion, React, and other npm packages. Those
+packages retain their own copyright notices and licenses; this project's
+Apache-2.0 license does not relicense third-party dependencies.
+
+Third-party reference applications and reverse-engineering research artifacts
+under analysis/ are excluded from the open-source release and are not licensed
+by Orzip contributors. Brand assets remain subject to their existing rights.
+
+The narration file promo-video/public/orzip-narration.mp3 was supplied by the
+project owner for the introduction video. It retains its existing rights and is
+not relicensed under Apache-2.0 by this notice.
