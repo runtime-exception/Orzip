@@ -4,7 +4,8 @@
 
 将项目根目录（含 `.github/workflows/release.yml`、`Orzip/`、`packaging/` 及内置 7-Zip 文件）提交到 GitHub 默认分支并启用 Actions。构建任务只读，标签发布任务使用 GitHub 自动提供的令牌，需要仓库策略允许 `contents: write`。无需配置个人令牌。建议限制发布标签的创建和修改权限。
 
-- 手动打包时，在 Actions → Orzip macOS → Run workflow 选择分支，填写三段数字版本号，如 `0.3.13`。运行成功后从 Artifacts 下载。即使手动选择标签也不会发布。
+- 手动打包时，在 Actions → Orzip macOS → Run workflow 选择分支，填写三段数字版本号，如 `0.3.13`。默认使用 `macos-26`。如果构建机分配失败，可新建一次运行，选择 `macos-15`，工作流会指定 Xcode 26.3。两个选项都使用 Apple Silicon，均可能受容量限制。运行成功后从 Artifacts 下载。即使手动选择标签也不会发布。
+- 标签构建默认使用 `macos-26`。可在仓库 Settings → Secrets and variables → Actions → Variables 中将 `ORZIP_MACOS_RUNNER` 设为 `macos-15` 切换后续标签构建，删除变量即可恢复默认值。手动选择优先。
 - 自动发布时，在待发布的提交上执行下列命令。仅推送形如 `v0.3.13` 的标签会触发发布。普通分支推送和预发布后缀不触发。
 
 ```bash
