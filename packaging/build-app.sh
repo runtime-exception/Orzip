@@ -108,8 +108,8 @@ codesign --force --deep --sign - "$APP" >/dev/null
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tail -2
 
 echo "==> DMG"
-DMG_ROOT="$WORK/dmg-root"
-mkdir -p "$DMG_ROOT"
+DMG_ROOT="$(mktemp -d "$WORK/.dmg-root.XXXXXX")"
+trap 'rm -rf "$DMG_ROOT"' EXIT
 ditto "$APP" "$DMG_ROOT/$APP_NAME.app"
 ln -s /Applications "$DMG_ROOT/Applications"
 DMG_PATH="$DIST/$APP_NAME-$VERSION.dmg"

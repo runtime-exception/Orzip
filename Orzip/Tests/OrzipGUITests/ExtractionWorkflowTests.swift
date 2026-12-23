@@ -205,6 +205,43 @@ final class ExtractionWorkflowTests: XCTestCase {
         XCTAssertFalse(fm.fileExists(atPath: output.appendingPathComponent("protected/protected").path))
     }
 
+    @MainActor func testDiskImageHandsInstallerPackageToLauncher() async throws {
+        let payload = root.appendingPathComponent("payload")
+        let component = root.appendingPathComponent("component")
+        try fm.createDirectory(at: payload, withIntermediateDirectories: true)
+        try fm.createDirectory(at: component, withIntermediateDirectories: true)
+        try Data("fixture".utf8).write(to: component.appendingPathComponent("readme.txt"))
+        let package = payload.appendingPathComponent("Fixture.PKG")
+        try run("/usr/bin/pkgbuild", ["--root", component.path, "--identifier", "test.orzip.workflow.installer", package.path])
+        let archive = root.appendingPathComponent("fixture.dmg")
+        try run("/usr/bin/hdiutil", ["create", "-quiet", "-format", "UDZO", "-volname", "Installer Fixture", "-srcfolder", payload.path, archive.path])
+
+        var launchedPackage: URL?
+        defer {
+            if let launchedPackage { StagingManager.shared.removeDirectory(launchedPackage.deletingLastPathComponent()) }
+        }
+        let model = ArchiveWorkbench(launchInstallerPackage: { url, completion in
+            launchedPackage = url
+            completion(nil)
+        })
+        model.open(url: archive)
+        try await wait(model)
+        let entry = try XCTUnwrap(model.filteredEntries.first { $0.basename == package.lastPathComponent })
+        XCTAssertTrue(InstallerPackage.matches(entry, in: model.archiveURL))
+        XCTAssertFalse(InstallerPackage.matches(ArchiveEntry(path: "image.png"), in: archive))
+        XCTAssertFalse(InstallerPackage.matches(ArchiveEntry(path: "link.pkg", kind: .symlink), in: archive))
+        XCTAssertFalse(InstallerPackage.matches(entry, in: root.appendingPathComponent("fixture.zip")))
+
+        model.openInstallerPackage(entry)
+        try await wait(model)
+        let stagedPackage = try XCTUnwrap(launchedPackage)
+        XCTAssertEqual(stagedPackage.lastPathComponent, package.lastPathComponent)
+        XCTAssertEqual(try Data(contentsOf: stagedPackage), try Data(contentsOf: package))
+        XCTAssertNil(model.errorMessage)
+        XCTAssertNil(model.preparedPreview)
+        XCTAssertTrue(fm.fileExists(atPath: archive.path))
+    }
+
     @MainActor func testDiskImageInstallPublishesSameCompletionAndKeepsImage() async throws {
         let payload = root.appendingPathComponent("payload")
         let app = payload.appendingPathComponent("Fixture.app/Contents")

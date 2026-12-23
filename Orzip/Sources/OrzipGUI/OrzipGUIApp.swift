@@ -21,7 +21,7 @@ struct OrzipGUIApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Orzip") {
+        Window("Orzip", id: "main") {
             ContentView()
                 .frame(minWidth: OrzipDesign.Size.minimumWindow.width, minHeight: OrzipDesign.Size.minimumWindow.height)
         }

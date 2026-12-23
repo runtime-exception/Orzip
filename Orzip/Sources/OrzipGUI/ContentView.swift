@@ -726,6 +726,7 @@ struct ContentView: View {
         selectedPaths = [entry.normalizedPath]
         model.selectedPath = entry.normalizedPath
         if BrowserProjection.isApplication(entry) { chooseInstallationDirectory(for: entry) }
+        else if InstallerPackage.matches(entry, in: model.archiveURL) { model.openInstallerPackage(entry) }
         else if entry.isDirectory { model.enter(entry) }
         else { model.preview(entry) }
     }
@@ -759,6 +760,8 @@ struct ContentView: View {
             if entries.count == 1, let entry = entries.first {
                 if BrowserProjection.isApplication(entry) {
                     Button(L10n.text("安装应用…")) { openEntry(entry) }.disabled(model.busy)
+                } else if InstallerPackage.matches(entry, in: model.archiveURL) {
+                    Button(L10n.text("打开")) { openEntry(entry) }.disabled(model.busy)
                 } else if entry.isDirectory {
                     Button(L10n.text("打开文件夹")) { openEntry(entry) }.disabled(model.busy)
                 } else if entry.kind == .file {

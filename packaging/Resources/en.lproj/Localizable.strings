@@ -152,6 +152,7 @@
 "解压所选项目…" = "Extract Selection…";
 "将所选项目解压到此文件夹，同名项目自动重命名。" = "Extract selected items here. Items with matching names will be renamed automatically.";
 "正在打开文件…" = "Opening file…";
+"正在打开安装包…" = "Opening installer package…";
 "请先解压此项目再打开。" = "Extract this item before opening it.";
 "未找到可打开此文件的应用。" = "No application could open this file.";
 "%lld 字节" = "%lld bytes";

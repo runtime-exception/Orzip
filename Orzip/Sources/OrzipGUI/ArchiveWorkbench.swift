@@ -71,6 +71,7 @@ final class ArchiveWorkbench: ObservableObject {
     private var password = ""
     private var memberSession: ArchiveMemberSession?
     private var thumbnailSession: ArchiveMemberSession?
+    private let launchInstallerPackage: InstallerPackage.Launcher
     @Published var preparedPreview: PreparedArchivePreview?
     private enum PendingOperation {
         case open(URL)
@@ -83,6 +84,10 @@ final class ArchiveWorkbench: ObservableObject {
     }
     private var pendingOperation: PendingOperation?
     private var serviceExtractionDestination: URL?
+
+    init(launchInstallerPackage: @escaping InstallerPackage.Launcher = InstallerPackage.open) {
+        self.launchInstallerPackage = launchInstallerPackage
+    }
 
     func submitPassword() {
         guard let operation = pendingOperation else { return }
@@ -410,6 +415,31 @@ final class ArchiveWorkbench: ObservableObject {
     func openDocument(_ entry: ArchiveEntry) {
         guard !busy, !passwordPrompt, entry.kind == .file, let archive = archiveURL else { return }
         prepareMember(entry, archive: archive, action: .openDocument(entry))
+    }
+
+    func openInstallerPackage(_ entry: ArchiveEntry) {
+        guard !busy, !passwordPrompt, InstallerPackage.matches(entry, in: archiveURL) else { return }
+        do {
+            let session = try currentMemberSession()
+            busy = true
+            status = L10n.text("正在打开安装包…")
+            DispatchQueue.global(qos: .userInitiated).async {
+                let result = Result { try InstallerPackage.stage(entry, from: session) }
+                DispatchQueue.main.async {
+                    switch result {
+                    case .success(let package):
+                        self.launchInstallerPackage(package) { error in
+                            if let error { self.fail(error) }
+                            else {
+                                self.busy = false
+                                self.status = ""
+                            }
+                        }
+                    case .failure(let error): self.fail(error)
+                    }
+                }
+            }
+        } catch { fail(error) }
     }
 
     private func prepareDrag(_ entries: [ArchiveEntry]) {
