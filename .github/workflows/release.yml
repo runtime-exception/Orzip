@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -42,9 +42,19 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check macOS SDK
+        run: |
+          xcodebuild -version
+          swift --version
+          sdk_version="$(xcrun --sdk macosx --show-sdk-version)"
+          echo "macOS SDK $sdk_version"
+          if [[ "${sdk_version%%.*}" -lt 26 ]]; then
+            echo "::error::Orzip requires macOS SDK 26 or newer to build."
+            exit 1
+          fi
+
       - name: Run Swift tests
         run: |
-          swift --version
           swift build --package-path Orzip --build-system native --product orzip
           swift test --package-path Orzip --build-system native
 

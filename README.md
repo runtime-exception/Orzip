@@ -66,7 +66,7 @@ CLI 默认对同名文件重命名，可用 `--conflict overwrite` 或 `--confli
 
 ## 从源码构建
 
-在 macOS 上安装带有 Swift 6 的 Xcode，进入项目根目录运行以下命令。
+构建图形界面或运行完整测试需要 Xcode 26 或更高版本（macOS SDK 26+）。应用仍支持 macOS 14 及以上版本。进入项目根目录运行以下命令。
 
 ```bash
 swift build --package-path Orzip
